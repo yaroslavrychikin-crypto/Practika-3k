@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>День 1 · Введение в 2D-разработку (Godot + C#) · GameDev Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8fafc; --bg-2: #ffffff; --bg-3: #f1f5f9;
+  --text: #0f172a; --text-2: #475569; --text-3: #64748b;
+  --border: #e2e8f0; --border-2: #cbd5e1;
+
+  --teal: #0e7490; --teal-bg: #ecfeff;
+  --purple: #7c3aed; --purple-bg: #f5f3ff;
+  --green: #15803d; --green-bg: #f0fdf4;
+  --red: #dc2626; --red-bg: #fef2f2;
+  --blue: #2563eb; --blue-bg: #eff6ff;
+  --gold: #ca8a04; --gold-bg: #fefce8;
+
+  --radius: 16px; --radius-sm: 10px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 20px rgba(15, 23, 42, 0.06);
+
+  --sans: 'Inter', -apple-system, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+body {
+  font-family: var(--sans); background: var(--bg); color: var(--text);
+  line-height: 1.65; font-size: 15px; -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(14, 116, 144, 0.05), transparent 40%),
+    radial-gradient(circle at 85% 5%, rgba(124, 58, 237, 0.04), transparent 40%);
+  background-attachment: fixed; min-height: 100vh;
+}
+
+a { color: var(--teal); text-decoration: none; }
+a:hover { color: #0b5e73; }
+
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--bg-3); color: var(--teal);
+  padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border);
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--teal); color: #fff;
+  padding: 10px 16px; z-index: 9999;
+}
+.skip-link:focus { left: 0; }
+
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.site-header .container {
+  height: 64px; display: flex; align-items: center;
+  justify-content: space-between; gap: 16px;
+}
+.brand {
+  font-weight: 800; font-size: 17px; color: var(--text);
+  display: flex; align-items: center; gap: 10px;
+}
+.brand::before {
+  content: ''; width: 10px; height: 10px;
+  background: linear-gradient(135deg, var(--teal), var(--purple));
+  border-radius: 3px;
+}
+.brand:hover { color: var(--text); }
+
+.site-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.site-nav a {
+  color: var(--text-3); font-size: 12px; font-weight: 600;
+  padding: 6px 10px; border-radius: 7px; border: 1px solid transparent;
+}
+.site-nav a:hover { color: var(--text); background: var(--bg-3); }
+.site-nav a[aria-current="page"] {
+  color: var(--teal); background: var(--teal-bg);
+  border-color: rgba(14, 116, 144, 0.25);
+}
+
+.hero { padding: 64px 0 40px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--teal);
+  background: var(--teal-bg); padding: 5px 12px;
+  border-radius: 7px; border: 1px solid rgba(14, 116, 144, 0.2);
+  margin-bottom: 16px;
+}
+.eyebrow img { width: 16px; height: 16px; object-fit: contain; }
+.hero h1 {
+  font-size: clamp(30px, 4.6vw, 46px); font-weight: 800;
+  letter-spacing: -0.035em; line-height: 1.12;
+  margin-bottom: 14px; color: #0f172a;
+}
+.hero .lede {
+  font-size: clamp(15px, 1.7vw, 17px); color: var(--text-2);
+  max-width: 780px; line-height: 1.65;
+}
+.hero .lede strong { color: var(--text); }
+
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.hero-meta span {
+  font-size: 12.5px; font-weight: 600; padding: 5px 12px;
+  border-radius: 100px; background: var(--bg-2); color: var(--text-2);
+  border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 6px;
+}
+.hero-meta img { width: 16px; height: 16px; object-fit: contain; }
+
+.pair-title {
+  font-size: clamp(22px, 2.8vw, 30px); font-weight: 800;
+  letter-spacing: -0.025em; line-height: 1.2;
+  margin: 64px 0 6px; display: flex; align-items: center; gap: 14px;
+  scroll-margin-top: 80px; color: #0f172a;
+}
+.pair-title:first-of-type { margin-top: 36px; }
+.pair-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--teal), #0891b2);
+  color: #fff; font-size: 17px; font-weight: 800; flex-shrink: 0;
+}
+.pair-goal {
+  font-size: 15px; color: var(--text-2);
+  margin: 0 0 18px 58px; line-height: 1.6;
+}
+.pair-meta {
+  display: flex; flex-wrap: wrap; gap: 18px; padding: 14px 18px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); margin: 0 0 24px 58px;
+  font-size: 12.5px;
+}
+.pair-meta div { display: flex; align-items: center; gap: 7px; color: var(--text-3); }
+.pair-meta strong { color: var(--text); font-weight: 600; }
+.dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.step {
+  margin: 26px 0; padding: 22px 26px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.step-header {
+  display: flex; align-items: flex-start; gap: 13px; margin-bottom: 14px;
+}
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 32px; height: 32px; border-radius: 9px;
+  background: var(--bg-3); border: 1px solid var(--border-2);
+  color: var(--teal); font-weight: 800; font-size: 12px;
+  font-family: var(--mono); flex-shrink: 0;
+}
+.step h3 {
+  font-size: 18px; font-weight: 800; color: #0f172a; padding-top: 2px;
+}
+.step p { color: var(--text); margin-bottom: 10px; font-size: 14.5px; }
+.step p:last-child { margin-bottom: 0; }
+
+.ui-path {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px;
+  background: var(--bg-3); border: 1px solid var(--border-2);
+  padding: 7px 11px; border-radius: 8px;
+  font-family: var(--mono); font-size: 12px;
+  margin: 6px 0 12px; color: var(--text-3);
+}
+.ui-path .arrow { color: var(--teal); font-weight: 700; }
+.ui-path .click {
+  color: var(--text); background: #e2e8f0;
+  padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border);
+}
+
+.step ol, .step ul { padding-left: 0; list-style: none; margin: 10px 0; }
+.step ol { counter-reset: stepitem; }
+.step ol > li {
+  counter-increment: stepitem; padding-left: 32px;
+  position: relative; margin-bottom: 9px;
+  color: var(--text); font-size: 14.5px;
+}
+.step ol > li::before {
+  content: counter(stepitem); position: absolute;
+  left: 0; top: 1px; width: 21px; height: 21px;
+  background: var(--bg-3); border: 1px solid var(--border-2);
+  border-radius: 6px; display: flex; align-items: center;
+  justify-content: center; font-family: var(--mono);
+  font-size: 10.5px; color: var(--teal); font-weight: 700;
+}
+.step ul > li {
+  padding-left: 20px; position: relative;
+  margin-bottom: 7px; color: var(--text); font-size: 14.5px;
+}
+.step ul > li::before {
+  content: ''; position: absolute; left: 3px; top: 10px;
+  width: 5px; height: 5px; background: var(--teal);
+  border-radius: 50%; opacity: .6;
+}
+
+.code-block {
+  background: #1e293b; border: 1px solid #334155;
+  border-radius: var(--radius-sm); margin: 14px 0;
+  overflow: hidden; font-family: var(--mono);
+  font-size: 13px; line-height: 1.7;
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 13px; background: #334155;
+  border-bottom: 1px solid #475569;
+  font-size: 11px; color: #cbd5e1; font-family: var(--sans); font-weight: 600;
+}
+.code-head .dots { display: flex; gap: 5px; }
+.code-head .dots span { width: 8px; height: 8px; border-radius: 50%; }
+.code-head .dots span:nth-child(1) { background: #ef4444; opacity: .7; }
+.code-head .dots span:nth-child(2) { background: #f59e0b; opacity: .7; }
+.code-head .dots span:nth-child(3) { background: #10b981; opacity: .7; }
+.code-head .lang {
+  color: #94a3b8; font-family: var(--mono);
+  text-transform: uppercase; font-size: 10px; letter-spacing: .05em;
+}
+.code-block pre {
+  padding: 14px 16px; overflow-x: auto;
+  white-space: pre; color: #e2e8f0; tab-size: 4;
+}
+
+.kw { color: #f472b6; }
+.type { color: #60a5fa; }
+.str { color: #a5d6ff; }
+.fn { color: #c084fc; }
+.num { color: #60a5fa; }
+.comment { color: #94a3b8; font-style: italic; }
+
+.callout {
+  display: flex; gap: 12px; padding: 14px 16px;
+  border-radius: var(--radius-sm); margin: 14px 0;
+  border: 1px solid; font-size: 14px;
+}
+.callout__icon { font-size: 17px; flex-shrink: 0; width: 22px; text-align: center; }
+.callout__body { flex: 1; }
+.callout__title { font-weight: 700; font-size: 13px; margin-bottom: 5px; }
+.callout p { margin: 0 0 5px; font-size: 14px; }
+.callout p:last-child { margin-bottom: 0; }
+
+.callout--info   { background: var(--blue-bg);   border-color: rgba(37, 99, 235, .25);  color: #1e40af; }
+.callout--tip    { background: var(--green-bg);  border-color: rgba(21, 128, 61, .25);  color: #166534; }
+.callout--warn   { background: var(--gold-bg);   border-color: rgba(202, 138, 4, .3);   color: #854d0e; }
+.callout--danger { background: var(--red-bg);    border-color: rgba(220, 38, 38, .25);  color: #991b1b; }
+
+.figure {
+  margin: 16px 0; border-radius: var(--radius-sm);
+  overflow: hidden; border: 1px solid var(--border);
+  background: var(--bg-2);
+}
+.figure img { display: block; width: 100%; height: auto; background: var(--bg-3); }
+.figure figcaption {
+  padding: 9px 13px; font-size: 12.5px; color: var(--text-3);
+  border-top: 1px solid var(--border); background: var(--bg-2);
+}
+.figure figcaption a { font-size: 12px; }
+
+.checkpoint {
+  background: linear-gradient(180deg, rgba(21, 128, 61, .06), rgba(21, 128, 61, .01));
+  border: 1px solid rgba(21, 128, 61, .25);
+  border-radius: var(--radius-sm); padding: 16px 18px; margin: 18px 0;
+}
+.checkpoint__head {
+  display: flex; align-items: center; gap: 9px;
+  font-weight: 700; color: var(--green); margin-bottom: 9px; font-size: 13.5px;
+}
+.checkpoint__head::before {
+  content: '✓'; width: 20px; height: 20px;
+  background: var(--green); color: #fff; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 900;
+}
+.checkpoint ul { list-style: none; margin: 0; padding: 0; }
+.checkpoint li {
+  padding-left: 20px; position: relative;
+  margin-bottom: 5px; font-size: 14px;
+}
+.checkpoint li::before {
+  content: ''; position: absolute; left: 3px; top: 10px;
+  width: 6px; height: 6px; border-radius: 2px;
+  border: 1.5px solid var(--green);
+}
+
+.homework {
+  background: linear-gradient(180deg, rgba(202, 138, 4, .06), rgba(202, 138, 4, .01));
+  border: 1px solid rgba(202, 138, 4, .3);
+  border-radius: var(--radius-sm); padding: 18px 20px; margin: 22px 0;
+}
+.homework__title {
+  display: flex; align-items: center; gap: 9px;
+  font-weight: 800; color: #92400e; font-size: 14px; margin-bottom: 9px;
+}
+.homework__title::before { content: '📝'; font-size: 17px; }
+.homework ol { counter-reset: hw; }
+.homework ol > li {
+  counter-increment: hw; padding-left: 28px;
+  position: relative; margin-bottom: 7px; font-size: 14px;
+}
+.homework ol > li::before {
+  content: counter(hw); position: absolute; left: 0; top: 1px;
+  width: 21px; height: 21px; border-radius: 6px;
+  background: rgba(202, 138, 4, .12);
+  border: 1px solid rgba(202, 138, 4, .3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 800; color: #92400e;
+  font-family: var(--mono);
+}
+
+.pair-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 44px 0;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border); background: var(--bg-2);
+  padding: 28px 0; font-size: 13px; color: var(--text-3); margin-top: 48px;
+}
+.site-footer .container {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+
+@media (max-width: 768px) {
+  .pair-goal, .pair-meta { margin-left: 0; }
+  .site-nav { display: none; }
+  .step { padding: 18px 16px; }
+}
+</style>
+</head>
+<body>
+
+<a href="#main" class="skip-link">К содержанию</a>
+
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="brand">GameDev Practice</a>
+    <nav class="site-nav" aria-label="Дни">
+      <a href="day-01.html" aria-current="page">1</a>
+      <a href="day-02.html">2</a>
+      <a href="day-03.html">3</a>
+      <a href="day-04.html">4</a>
+      <a href="day-05.html">5</a>
+      <a href="day-06.html">6</a>
+      <a href="day-07.html">7</a>
+      <a href="day-08.html">8</a>
+      <a href="day-09.html">9</a>
+      <a href="day-10.html">10</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container">
+
+  <section class="hero">
+    <div class="eyebrow">
+      <img src="https://cdn.simpleicons.org/godotengine/0e7490" alt="Godot" onerror="this.style.display='none'">
+      День 1 · Godot 4 + C# · 2D
+    </div>
+    <h1>Введение в 2D-разработку</h1>
+    <p class="lede">Четыре пары, с которых начинается путь в game dev. Осваиваем <strong>2D-рабочее пространство</strong> Godot, систему координат, первый спрайт, движение персонажа, жизненный цикл C#-скрипта, Input Map и сборку проекта. <strong>Всё по официальному руководству «Введение в 2D».</strong></p>
+    <div class="hero-meta">
+      <span>🎮 Godot 4.x .NET</span>
+      <span>⌨️ C# / .NET SDK 8+</span>
+      <span>🖼️ 2D: Sprite2D, AnimatedSprite2D</span>
+      <span>📐 Система координат</span>
+      <span>⏱️ ~90 минут на пару</span>
+    </div>
+  </section>
+
+  <!-- ПАРА 1 — НАСТРОЙКА СРЕДЫ И 2D-РАБОЧЕЕ ПРОСТРАНСТВО -->
+  <h2 class="pair-title" id="pair-1">
+    <span class="pair-num">1</span>
+    Настройка среды и 2D-рабочее пространство
+  </h2>
+  <p class="pair-goal">Устанавливаем Godot .NET и .NET SDK, знакомимся с менеджером проектов, настраиваем редактор под себя и разбираемся, из чего состоит 2D-рабочее пространство: панель инструментов, система координат, окно просмотра, линейки и направляющие.</p>
+  <div class="pair-meta">
+    <div><span class="dot" style="background:var(--teal);"></span><strong>~90 минут</strong></div>
+    <div><span class="dot" style="background:var(--green);"></span><strong>Установка + настройка</strong></div>
+    <div><span class="dot" style="background:var(--purple);"></span><strong>2D-интерфейс</strong></div>
+  </div>
+
+  <section class="step" id="p1-s1">
+    <div class="step-header">
+      <div class="step-num">1.1</div>
+      <h3>Установка Godot .NET и .NET SDK</h3>
+    </div>
+    <p>Godot существует в двух вариантах: обычный и <strong>.NET</strong>. Обычный не умеет запускать C#-скрипты — он работает только с GDScript. Для нашей практики нужен именно <strong>.NET-вариант</strong>.</p>
+    <div class="ui-path">
+      <span class="click">godotengine.org/download</span><span class="arrow">→</span>
+      <span class="click">Godot 4.x .NET</span>
+    </div>
+    <ol>
+      <li>Скачайте <strong>Godot 4.x .NET</strong> для своей ОС (Windows / Linux / macOS).</li>
+      <li>Отдельно установите <strong>.NET SDK</strong> (8.0 или новее) с <code>dotnet.microsoft.com/download</code>. Без SDK кнопка Build не заработает — Godot не содержит компилятор C#.</li>
+      <li>Проверьте в терминале: <code>dotnet --list-sdks</code> — должна быть строка <code>8.x</code> или выше.</li>
+    </ol>
+    <div class="callout callout--warn">
+      <div class="callout__icon">⚠</div>
+      <div class="callout__body">
+        <div class="callout__title">Разрядность имеет значение</div>
+        <p>Если Godot у вас 64-битный, то и .NET SDK должен быть 64-битным. Иначе сборка C# упадёт с невнятной ошибкой.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="p1-s2">
+    <div class="step-header">
+      <div class="step-num">1.2</div>
+      <h3>Менеджер проектов и настройки редактора</h3>
+    </div>
+    <p>При запуске Godot открывается <strong>Project Manager</strong> — окно, где создаются, импортируются и открываются проекты. Отсюда же можно попасть в настройки редактора.</p>
+    <div class="ui-path">
+      <span class="click">Project Manager</span><span class="arrow">→</span>
+      <span class="click">Settings…</span>
+    </div>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/editor_ui_intro_project_manager_01.webp"
+           alt="Менеджер проектов Godot"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/tutorials/editor/project_manager.html\' target=\'_blank\' rel=\'noopener\'>Using the Project Manager</a>.</figcaption>';">
+      <figcaption>Менеджер проектов: список проектов, кнопки «New», «Import», «Scan». Источник: <a href="https://docs.godotengine.org/ru/4.x/tutorials/editor/project_manager.html" target="_blank" rel="noopener">Godot Docs · Project Manager</a></figcaption>
+    </figure>
+
+    <p>В настройках редактора (<code>Editor → Editor Settings</code>) можно сменить язык интерфейса, тему, масштаб и поведение редактора. Эти настройки <strong>глобальны</strong> и не сохраняются в проекте.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/editor_settings.webp"
+           alt="Окно Editor Settings"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/tutorials/editor/editor_settings.html\' target=\'_blank\' rel=\'noopener\'>Editor settings</a>.</figcaption>';">
+      <figcaption><strong>Editor Settings</strong>: тема, масштаб интерфейса, автодополнение и другие глобальные настройки. Источник: <a href="https://docs.godotengine.org/ru/4.x/tutorials/editor/editor_settings.html" target="_blank" rel="noopener">Godot Docs · Editor settings</a></figcaption>
+    </figure>
+
+    <div class="callout callout--tip">
+      <div class="callout__icon">💡</div>
+      <div class="callout__body">
+        <div class="callout__title">Сначала настройте редактор под себя</div>
+        <p>Смените тему на светлую или тёмную, увеличьте масштаб шрифта, включите <code>Show Line Numbers</code> в скриптах — это сэкономит глаза и нервы на ближайшие 10 дней.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="p1-s3">
+    <div class="step-header">
+      <div class="step-num">1.3</div>
+      <h3>Создаём проект и папки</h3>
+    </div>
+    <div class="ui-path">
+      <span class="click">Project Manager</span><span class="arrow">→</span>
+      <span class="click">New Project</span>
+    </div>
+    <ol>
+      <li>Шаблон — <strong>2D</strong>. Renderer — <strong>Forward+</strong>. Язык — C#.</li>
+      <li>В корне проекта создайте папки: <code>scenes/</code>, <code>scripts/</code>, <code>assets/</code>. Это не обязательно, но сильно упрощает жизнь.</li>
+      <li>Добавьте корневой узел <code>Node2D</code>, переименуйте в <code>Main</code>.</li>
+      <li>Сохраните сцену: <strong>Ctrl+S</strong> → <code>scenes/main.tscn</code>.</li>
+    </ol>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/new-project-button.webp"
+           alt="Кнопка создания нового проекта в Godot"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/01.project_setup.html\' target=\'_blank\' rel=\'noopener\'>Setting up the project</a>.</figcaption>';">
+      <figcaption>Создание нового проекта: достаточно указать <em>Project Path</em>, остальные настройки можно оставить по умолчанию. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/01.project_setup.html" target="_blank" rel="noopener">Godot Docs · Setting up the project</a></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/folder-content.webp"
+           alt="Структура папок проекта после добавления ассетов"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/01.project_setup.html\' target=\'_blank\' rel=\'noopener\'>Setting up the project</a>.</figcaption>';">
+      <figcaption>Пример структуры папок: <code>art/</code> и <code>fonts/</code> с ресурсами. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/01.project_setup.html" target="_blank" rel="noopener">Godot Docs · Setting up the project</a></figcaption>
+    </figure>
+
+    <div class="callout callout--danger">
+      <div class="callout__icon">🚫</div>
+      <div class="callout__body">
+        <div class="callout__title">Кнопка Build</div>
+        <p>После любого изменения C#-кода нажимайте <strong>Build</strong> (молоток). Иначе Godot запустит старую сборку.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="p1-s4">
+    <div class="step-header">
+      <div class="step-num">1.4</div>
+      <h3>2D-рабочее пространство: координаты, линейки, направляющие</h3>
+    </div>
+    <p>При выборе 2D-узла редактор переключается в 2D-workspace. Здесь только две оси — <strong>X</strong> (красная) и <strong>Y</strong> (зелёная). Вправо и вниз — положительные значения. Пересечение — <code>(0, 0)</code>.</p>
+    <p>По краям вьюпорта — <strong>линейки</strong> с шагом 100 пикселей. Из них можно вытаскивать <strong>направляющие</strong> (фиолетовые линии) для выравнивания объектов. Кнопки привязки (магнит) включают «прилипание» к сетке или направляющим.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/editor_intro_workspace_2d.webp"
+           alt="2D-рабочее пространство Godot"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/tutorials/2d/introduction_to_2d.html\' target=\'_blank\' rel=\'noopener\'>Введение в 2D</a>.</figcaption>';">
+      <figcaption>2D-рабочее пространство: оси X/Y, линейки, панель инструментов. Источник: <a href="https://docs.godotengine.org/ru/4.x/tutorials/2d/introduction_to_2d.html" target="_blank" rel="noopener">Godot Docs · Введение в 2D</a></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/2d_editor_viewport.webp"
+           alt="Окно просмотра 2D с линейками и направляющими"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/tutorials/2d/introduction_to_2d.html\' target=\'_blank\' rel=\'noopener\'>Введение в 2D</a>.</figcaption>';">
+      <figcaption>Окно просмотра с линейками, сеткой и направляющими. Источник: <a href="https://docs.godotengine.org/ru/4.x/tutorials/2d/introduction_to_2d.html" target="_blank" rel="noopener">Godot Docs · Введение в 2D</a></figcaption>
+    </figure>
+
+    <p>В руководстве «Your first 2D game» игра проектируется в портретном режиме. Поэтому после создания проекта нужно зайти в <code>Project → Project Settings → Display → Window</code> и выставить <strong>Viewport Width = 480</strong> и <strong>Viewport Height = 720</strong>.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/setting-project-width-and-height.webp"
+           alt="Настройка ширины и высоты окна проекта"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/01.project_setup.html\' target=\'_blank\' rel=\'noopener\'>Setting up the project</a>.</figcaption>';">
+      <figcaption>Установка размеров вьюпорта <code>480×720</code> для портретной игры. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/01.project_setup.html" target="_blank" rel="noopener">Godot Docs · Setting up the project</a></figcaption>
+    </figure>
+
+    <p>Там же, в настройках <strong>Stretch</strong>, установите <strong>Mode = canvas_items</strong> и <strong>Aspect = keep</strong>, чтобы игра корректно масштабировалась на экранах с разным соотношением сторон.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/setting-stretch-mode.webp"
+           alt="Настройка режима растяжения (Stretch Mode) в Godot"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/01.project_setup.html\' target=\'_blank\' rel=\'noopener\'>Setting up the project</a>.</figcaption>';">
+      <figcaption>Режим <code>canvas_items</code> с аспектом <code>keep</code> обеспечивает единообразное масштабирование. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/01.project_setup.html" target="_blank" rel="noopener">Godot Docs · Setting up the project</a></figcaption>
+    </figure>
+  </section>
+
+  <div class="pair-divider"></div>
+
+  <!-- ПАРА 2 — SPRITE И КАМЕРА -->
+  <h2 class="pair-title" id="pair-2">
+    <span class="pair-num">2</span>
+    Sprite2D, AnimatedSprite2D и Camera2D
+  </h2>
+  <p class="pair-goal">Добавляем видимого персонажа: статичный спрайт, затем анимацию из кадров и камеру, которая следит за игроком. Разбираемся, почему без Camera2D сцена может «исчезнуть».</p>
+  <div class="pair-meta">
+    <div><span class="dot" style="background:var(--teal);"></span><strong>~90 минут</strong></div>
+    <div><span class="dot" style="background:var(--green);"></span><strong>2D-визуал</strong></div>
+    <div><span class="dot" style="background:var(--purple);"></span><strong>1 сцена игрока</strong></div>
+  </div>
+
+  <section class="step" id="p2-s1">
+    <div class="step-header">
+      <div class="step-num">2.1</div>
+      <h3>Sprite2D: первый спрайт</h3>
+    </div>
+    <p><code>Sprite2D</code> рисует одну текстуру. Точка вращения по умолчанию — центр (<code>centered = true</code>).</p>
+    <ol>
+      <li>Выделите <code>Main</code> → <strong>+</strong> → <code>Sprite2D</code>.</li>
+      <li>В Inspector → <em>Texture</em> → <strong>Load</strong> → выберите PNG.</li>
+      <li>Перетащите спрайт в центр вьюпорта.</li>
+    </ol>
+
+    <figure class="figure">
+      <img src="https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/2d/img/2d_animation_frog_spritesheet.png"
+           alt="Спрайт-лист лягушки для 2D-анимации"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/tutorials/2d/2d_sprite_animation.html\' target=\'_blank\' rel=\'noopener\'>2D спрайтовая анимация</a>.</figcaption>';">
+      <figcaption>Пример спрайт-листа: один файл содержит все кадры анимации. Источник: <a href="https://docs.godotengine.org/ru/4.x/tutorials/2d/2d_sprite_animation.html" target="_blank" rel="noopener">Godot Docs · 2D sprite animation</a></figcaption>
+    </figure>
+
+    <div class="callout callout--warn">
+      <div class="callout__icon">⚠</div>
+      <div class="callout__body">
+        <div class="callout__title">«Сцена пустая, хотя спрайт есть»</div>
+        <p>Без <code>Camera2D</code> Godot рисует только область вокруг мирового нуля. Если спрайт далеко от <code>(0, 0)</code>, он может оказаться за пределами видимой области.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="p2-s2">
+    <div class="step-header">
+      <div class="step-num">2.2</div>
+      <h3>AnimatedSprite2D: анимация из кадров</h3>
+    </div>
+    <p><code>AnimatedSprite2D</code> проигрывает <code>SpriteFrames</code> — набор кадров, разложенных по анимациям.</p>
+    <ol>
+      <li>Добавьте <code>AnimatedSprite2D</code> ребёнком игрока.</li>
+      <li>В Inspector → <em>Sprite Frames</em> → <strong>New SpriteFrames</strong>.</li>
+      <li>Откройте редактор SpriteFrames, перетащите PNG-кадры в анимацию <code>default</code>.</li>
+      <li>Задайте <strong>FPS</strong> (8–10) и включите <code>Autoplay</code>.</li>
+    </ol>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/2d_animation_add_from_spritesheet.webp"
+           alt="Добавление кадров из спрайт-листа в AnimatedSprite2D"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/tutorials/2d/2d_sprite_animation.html\' target=\'_blank\' rel=\'noopener\'>2D спрайтовая анимация</a>.</figcaption>';">
+      <figcaption>Добавление кадров из спрайт-листа в <code>AnimatedSprite2D</code>. Источник: <a href="https://docs.godotengine.org/ru/4.x/tutorials/2d/2d_sprite_animation.html" target="_blank" rel="noopener">Godot Docs · 2D sprite animation</a></figcaption>
+    </figure>
+
+    <p>В игре «Dodge the Creeps» у врагов-мобов три анимации: <code>fly</code>, <code>swim</code> и <code>walk</code>. В редакторе <code>SpriteFrames</code> можно переключаться между ними и настраивать скорость для каждой отдельно.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/mob_animations.webp"
+           alt="Три анимации моба: fly, swim, walk в редакторе SpriteFrames"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/04.creating_the_enemy.html\' target=\'_blank\' rel=\'noopener\'>Creating the enemy</a>.</figcaption>';">
+      <figcaption>Три анимации моба в <code>SpriteFrames</code>: <code>fly</code>, <code>swim</code>, <code>walk</code>. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/04.creating_the_enemy.html" target="_blank" rel="noopener">Godot Docs · Creating the enemy</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="step" id="p2-s3">
+    <div class="step-header">
+      <div class="step-num">2.3</div>
+      <h3>Camera2D: почему без неё «ничего не видно»</h3>
+    </div>
+    <p><code>Camera2D</code> задаёт прямоугольную область мира, которая проецируется на экран.</p>
+    <ol>
+      <li>Добавьте <code>Camera2D</code> <strong>как ребёнка</strong> узла <code>Player</code>.</li>
+      <li>В Inspector включите <em>Position Smoothing</em>.</li>
+      <li>Для пиксель-арта выставьте <em>Zoom</em>.</li>
+    </ol>
+    <div class="callout callout--danger">
+      <div class="callout__icon">🚫</div>
+      <div class="callout__body">
+        <div class="callout__title">Камера должна быть ребёнком игрока</div>
+        <p>Если <code>Camera2D</code> — ребёнок <code>Main</code>, она не будет двигаться вместе с персонажем.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="pair-divider"></div>
+
+  <!-- ПАРА 3 — ЖИЗНЕННЫЙ ЦИКЛ И ВВОД -->
+  <h2 class="pair-title" id="pair-3">
+    <span class="pair-num">3</span>
+    C#, жизненный цикл и движение
+  </h2>
+  <p class="pair-goal">Пишем первый C#-скрипт: разбираемся, чем <code>_Ready</code> отличается от <code>_PhysicsProcess</code>, настраиваем Input Map и заставляем персонажа двигаться в восьми направлениях.</p>
+  <div class="pair-meta">
+    <div><span class="dot" style="background:var(--teal);"></span><strong>~90 минут</strong></div>
+    <div><span class="dot" style="background:var(--green);"></span><strong>1 скрипт</strong></div>
+    <div><span class="dot" style="background:var(--purple);"></span><strong>Input Map</strong></div>
+  </div>
+
+  <section class="step" id="p3-s1">
+    <div class="step-header">
+      <div class="step-num">3.1</div>
+      <h3>Первый C#-скрипт и три главных метода</h3>
+    </div>
+    <p>Любой C#-класс Godot должен быть <code>partial</code>.</p>
+    <ul>
+      <li><code>_Ready()</code> — вызывается <strong>один раз</strong>.</li>
+      <li><code>_Process(delta)</code> — каждый кадр (для визуальных эффектов, UI).</li>
+      <li><code>_PhysicsProcess(delta)</code> — с фиксированным шагом (только здесь двигают физические тела).</li>
+    </ul>
+    <div class="code-block">
+      <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Player.cs · C#</span></div>
+<pre><span class="kw">using</span> Godot;
+
+<span class="kw">public partial class</span> <span class="type">Player</span> : <span class="type">CharacterBody2D</span>
+{
+    <span class="kw">public override void</span> <span class="fn">_Ready</span>()
+    {
+        GD.Print(<span class="str">"Игрок готов"</span>);
+    }
+}</pre>
+    </div>
+
+    <p>Чтобы прикрепить скрипт к узлу, выделите <code>Player</code> и нажмите кнопку <strong>Attach Script</strong>. В диалоге можно оставить настройки по умолчанию — главное, не забудьте выбрать язык <strong>C#</strong>.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/add_script_button.webp"
+           alt="Кнопка Attach Script в редакторе Godot"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html\' target=\'_blank\' rel=\'noopener\'>Coding the player</a>.</figcaption>';">
+      <figcaption>Кнопка <strong>Attach Script</strong> на панели инструментов. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html" target="_blank" rel="noopener">Godot Docs · Coding the player</a></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/attach_node_window.webp"
+           alt="Диалог Attach Node Script с выбором языка C#"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html\' target=\'_blank\' rel=\'noopener\'>Coding the player</a>.</figcaption>';">
+      <figcaption>Диалог создания скрипта: выберите <strong>C#</strong> в выпадающем списке <strong>Language</strong>. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html" target="_blank" rel="noopener">Godot Docs · Coding the player</a></figcaption>
+    </figure>
+
+    <p>После добавления C#-скрипта и изменения кода не забывайте нажимать <strong>Build</strong> (молоток в правом верхнем углу), иначе изменения не попадут в игру.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/build_dotnet.webp"
+           alt="Кнопка Build для сборки C#-проекта в Godot"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html\' target=\'_blank\' rel=\'noopener\'>Coding the player</a>.</figcaption>';">
+      <figcaption>Кнопка <strong>Build</strong> запускает компиляцию C#-кода. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html" target="_blank" rel="noopener">Godot Docs · Coding the player</a></figcaption>
+    </figure>
+
+    <p>После сборки экспортируемые поля (например, <code>Speed</code>) появятся в инспекторе в разделе с именем скрипта.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/export_variable.webp"
+           alt="Экспортируемая переменная Speed в инспекторе Godot"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html\' target=\'_blank\' rel=\'noopener\'>Coding the player</a>.</figcaption>';">
+      <figcaption>Переменная <code>Speed</code> с атрибутом <code>[Export]</code> появилась в инспекторе. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html" target="_blank" rel="noopener">Godot Docs · Coding the player</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="step" id="p3-s2">
+    <div class="step-header">
+      <div class="step-num">3.2</div>
+      <h3>Input Map: действия вместо клавиш</h3>
+    </div>
+    <p>Прямое сравнение с клавишами (<code>Input.IsKeyPressed(Key.W)</code>) — плохая практика: сложно переназначить управление и поддерживать геймпад. <strong>Input Map</strong> создаёт абстрактные действия, которые привязываются к любым устройствам.</p>
+    <div class="ui-path">
+      <span class="click">Project</span><span class="arrow">→</span>
+      <span class="click">Project Settings…</span><span class="arrow">→</span>
+      <span class="click">Input Map</span>
+    </div>
+    <ol>
+      <li>Добавьте действия: <code>move_left</code>, <code>move_right</code>, <code>move_up</code>, <code>move_down</code>.</li>
+      <li>Каждому назначьте клавиши: A/←, D/→, W/↑, S/↓ (или стрелки).</li>
+      <li><code>Input.GetVector("move_left", "move_right", "move_up", "move_down")</code> вернёт нормализованный <code>Vector2</code> — идеально для 8-направленного движения.</li>
+    </ol>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/input-mapping-add-action.webp"
+           alt="Добавление нового действия в Input Map"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html\' target=\'_blank\' rel=\'noopener\'>Coding the player</a>.</figcaption>';">
+      <figcaption>Вкладка <strong>Input Map</strong>: введите имя действия и нажмите <strong>Add</strong>. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html" target="_blank" rel="noopener">Godot Docs · Coding the player</a></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/input-mapping-add-key.webp"
+           alt="Назначение клавиши для действия move_right"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html\' target=\'_blank\' rel=\'noopener\'>Coding the player</a>.</figcaption>';">
+      <figcaption>Назначение клавиши для действия: нажмите <strong>+</strong> и выберите клавишу. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html" target="_blank" rel="noopener">Godot Docs · Coding the player</a></figcaption>
+    </figure>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/input-mapping-completed.webp"
+           alt="Четыре действия в Input Map: move_left, move_right, move_up, move_down"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html\' target=\'_blank\' rel=\'noopener\'>Coding the player</a>.</figcaption>';">
+      <figcaption>Готовый набор действий для 8-направленного движения. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/03.coding_the_player.html" target="_blank" rel="noopener">Godot Docs · Coding the player</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="step" id="p3-s3">
+    <div class="step-header">
+      <div class="step-num">3.3</div>
+      <h3>Восьминаправленное движение</h3>
+    </div>
+    <p><code>Velocity</code> задаётся в <strong>единицах в секунду</strong>; <code>MoveAndSlide()</code> сам умножает на <code>delta</code>.</p>
+    <div class="code-block">
+      <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Player.cs · движение</span></div>
+<pre><span class="kw">using</span> Godot;
+
+<span class="kw">public partial class</span> <span class="type">Player</span> : <span class="type">CharacterBody2D</span>
+{
+    [<span class="attr">Export</span>] <span class="kw">public float</span> Speed = <span class="num">300f</span>;
+
+    <span class="kw">public override void</span> <span class="fn">_PhysicsProcess</span>(<span class="kw">double</span> delta)
+    {
+        <span class="type">Vector2</span> input = <span class="type">Input</span>.<span class="fn">GetVector</span>(
+            <span class="str">"move_left"</span>, <span class="str">"move_right"</span>,
+            <span class="str">"move_up"</span>, <span class="str">"move_down"</span>);
+
+        Velocity = input * Speed;
+        <span class="fn">MoveAndSlide</span>();
+    }
+}</pre>
+    </div>
+    <div class="callout callout--tip">
+      <div class="callout__icon">💡</div>
+      <div class="callout__body">
+        <div class="callout__title">Почему <code>CharacterBody2D</code>?</div>
+        <p>Он даёт точный контроль над движением. <code>RigidBody2D</code> управляется физическим движком и для персонажа обычно неудобен.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="p3-s4">
+    <div class="step-header">
+      <div class="step-num">3.4</div>
+      <h3>CollisionShape2D: без формы коллизий нет</h3>
+    </div>
+    <p>Самый частый «баг»: персонаж проходит сквозь стены, потому что у <code>CharacterBody2D</code> нет дочернего <code>CollisionShape2D</code>, либо у него не задана <code>Shape</code>.</p>
+    <ol>
+      <li>Добавьте <code>CollisionShape2D</code> ребёнком игрока.</li>
+      <li>В Inspector → <em>Shape</em> → <strong>New CapsuleShape2D</strong>.</li>
+      <li>Подгоните размер под спрайт.</li>
+    </ol>
+
+    <p>В руководстве также показано, как отключить коллизии между врагами, чтобы они не сталкивались друг с другом. Для этого в инспекторе <code>RigidBody2D</code> у моба нужно снять галочку с <strong>слоя 1</strong> в свойстве <strong>Mask</strong>.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/set_collision_mask.webp"
+           alt="Настройка Collision Mask у RigidBody2D моба"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/04.creating_the_enemy.html\' target=\'_blank\' rel=\'noopener\'>Creating the enemy</a>.</figcaption>';">
+      <figcaption>Снятие галочки с <strong>Mask</strong> предотвращает столкновения мобов друг с другом. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/04.creating_the_enemy.html" target="_blank" rel="noopener">Godot Docs · Creating the enemy</a></figcaption>
+    </figure>
+  </section>
+
+  <div class="pair-divider"></div>
+
+  <!-- ПАРА 4 — СБОРКА -->
+  <h2 class="pair-title" id="pair-4">
+    <span class="pair-num">4</span>
+    Сборка и первый экспорт
+  </h2>
+  <p class="pair-goal">Учимся собирать проект в исполняемый файл и разбираемся, почему с C# в Godot 4 нельзя экспортировать в Web.</p>
+  <div class="pair-meta">
+    <div><span class="dot" style="background:var(--teal);"></span><strong>~90 минут</strong></div>
+    <div><span class="dot" style="background:var(--green);"></span><strong>Экспорт</strong></div>
+    <div><span class="dot" style="background:var(--purple);"></span><strong>1 билд</strong></div>
+  </div>
+
+  <section class="step" id="p4-s1">
+    <div class="step-header">
+      <div class="step-num">4.1</div>
+      <h3>Export Templates</h3>
+    </div>
+    <p>Экспорт не работает «из коробки»: нужны <strong>шаблоны экспорта</strong>.</p>
+    <div class="ui-path">
+      <span class="click">Editor</span><span class="arrow">→</span>
+      <span class="click">Manage Export Templates…</span>
+    </div>
+    <ol>
+      <li>Скачайте шаблоны, соответствующие <strong>точной версии</strong> Godot.</li>
+      <li>Установите кнопкой <strong>Install</strong>.</li>
+    </ol>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/export_template_manager.webp"
+           alt="Менеджер шаблонов экспорта в Godot"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/tutorials/export/exporting_projects.html\' target=\'_blank\' rel=\'noopener\'>Exporting projects</a>.</figcaption>';">
+      <figcaption>Окно <strong>Export Template Manager</strong>: список шаблонов и кнопка <strong>Install</strong>. Источник: <a href="https://docs.godotengine.org/ru/4.x/tutorials/export/exporting_projects.html" target="_blank" rel="noopener">Godot Docs · Exporting projects</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="step" id="p4-s2">
+    <div class="step-header">
+      <div class="step-num">4.2</div>
+      <h3>Экспорт под Windows</h3>
+    </div>
+    <div class="ui-path">
+      <span class="click">Project</span><span class="arrow">→</span>
+      <span class="click">Export…</span><span class="arrow">→</span>
+      <span class="click">Add…</span><span class="arrow">→</span>
+      <span class="click">Windows Desktop</span>
+    </div>
+    <ol>
+      <li>Добавьте пресет <strong>Windows Desktop</strong>.</li>
+      <li>Укажите <strong>Export Path</strong>.</li>
+      <li>Нажмите <strong>Export Project</strong>.</li>
+    </ol>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/export_dialog.webp"
+           alt="Диалог экспорта проекта в Godot"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/tutorials/export/exporting_projects.html\' target=\'_blank\' rel=\'noopener\'>Exporting projects</a>.</figcaption>';">
+      <figcaption>Диалог <strong>Export</strong>: выбор пресета, пути и кнопка <strong>Export Project</strong>. Источник: <a href="https://docs.godotengine.org/ru/4.x/tutorials/export/exporting_projects.html" target="_blank" rel="noopener">Godot Docs · Exporting projects</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="step" id="p4-s3">
+    <div class="step-header">
+      <div class="step-num">4.3</div>
+      <h3>Web-экспорт: ограничение C#</h3>
+    </div>
+    <div class="callout callout--danger">
+      <div class="callout__icon">🚫</div>
+      <div class="callout__body">
+        <div class="callout__title">C# в Godot 4 не экспортируется в Web</div>
+        <p>Официально: «Projects written in C# using Godot 4 currently cannot be exported to the web». Если нужен веб — только GDScript.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="p4-s4">
+    <div class="step-header">
+      <div class="step-num">4.4</div>
+      <h3>Проверка билда</h3>
+    </div>
+    <p>Билд должен запускаться без установленного Godot и .NET SDK.</p>
+
+    <p>Вот как выглядит готовая игра «Dodge the Creeps!» из официального руководства — к ней вы придёте, пройдя все шаги.</p>
+
+    <figure class="figure">
+      <img src="https://docs.godotengine.org/en/stable/_images/dodge_preview.gif"
+           alt="Анимация игрового процесса Dodge the Creeps"
+           loading="lazy"
+           onerror="this.style.display='none'; this.parentElement.innerHTML='<figcaption style=\'padding:14px;color:var(--text-3);font-size:12.5px;\'>Изображение недоступно. Откройте <a href=\'https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/\' target=\'_blank\' rel=\'noopener\'>Your first 2D game</a>.</figcaption>';">
+      <figcaption>Финальный результат: игрок уклоняется от мобов, счёт растёт. Источник: <a href="https://docs.godotengine.org/ru/4.x/getting_started/first_2d_game/" target="_blank" rel="noopener">Godot Docs · Your first 2D game</a></figcaption>
+    </figure>
+
+    <div class="checkpoint">
+      <div class="checkpoint__head">Чекпоинт Дня 1</div>
+      <ul>
+        <li>Установлены Godot .NET и .NET SDK, <code>dotnet --list-sdks</code> показывает 8.x</li>
+        <li>Настроен редактор (тема, масштаб, line numbers)</li>
+        <li>Освоено 2D-рабочее пространство и система координат</li>
+        <li>Создан 2D-проект, есть папки <code>scenes/</code>, <code>scripts/</code>, <code>assets/</code></li>
+        <li>Сцена содержит <code>CharacterBody2D</code> с <code>AnimatedSprite2D</code> и <code>CollisionShape2D</code></li>
+        <li><code>Camera2D</code> — ребёнок игрока, включён <em>Position Smoothing</em></li>
+        <li>Настроены действия <code>move_left/right/up/down</code></li>
+        <li>Движение в <code>_PhysicsProcess</code>, используется <code>Input.GetVector</code> и <code>MoveAndSlide()</code></li>
+        <li>Собран билд под Windows или Linux</li>
+        <li>Понятно, почему C#-проект нельзя экспортировать в Web</li>
+      </ul>
+    </div>
+
+    <div class="homework">
+      <div class="homework__title">Домашка к Дню 1</div>
+      <ol>
+        <li>Добавьте анимацию <code>run</code> и переключайте её в коде.</li>
+        <li>Сделайте отражение спрайта (<code>FlipH</code>) в зависимости от направления движения.</li>
+        <li>Ограничьте движение игрока пределами экрана.</li>
+        <li>Попробуйте собрать билд под Linux.</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="pair-divider"></div>
+
+  <section class="step" style="background:linear-gradient(135deg, var(--teal-bg), var(--purple-bg)); border-color: rgba(14,116,144,.2);">
+    <h3 style="margin-bottom:10px;">Что дальше</h3>
+    <p>На Дне 2 мы добавим <strong>физику и триггеры</strong> (<code>Area2D</code>, <code>RigidBody2D</code>), <strong>UI</strong> на <code>CanvasLayer</code> и <strong>пулинг</strong> снарядов.</p>
+    <p style="margin-top:8px;"><a href="day-02.html">Перейти ко Дню 2 →</a></p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>GameDev Practice · День 1 · Godot + C# · 2D</span>
+    <span>Источники: официальная документация Godot</span>
+  </div>
+</footer>
+
+</body>
+</html>
