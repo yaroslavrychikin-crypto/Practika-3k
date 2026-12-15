@@ -500,6 +500,133 @@ td code { font-size: 12px; }
     </div>
   </section>
 
+  <section class="step" id="p3-s5">
+    <div class="step-header">
+      <div class="step-num">3.5</div>
+      <h3>Итоговый полный код Player.cs</h3>
+    </div>
+    <p>Ниже — финальный <code>Player.cs</code>, в котором собраны вместе все части из шагов 3.2–3.4 и пары 4 (движение и анимация). Скопируйте его целиком в свой <code>Player.cs</code>, нажмите <strong>Build</strong> — и персонаж будет ходить во все стороны, переключать анимации, не выходить за экран и сигналить <code>Hit</code> при столкновении. Каждая строка снабжена комментарием, чтобы было понятно, что и зачем.</p>
+    <div class="callout callout--tip">
+      <div class="callout__icon">💡</div>
+      <div class="callout__body">
+        <div class="callout__title">Как читать этот листинг</div>
+        <p>Серые строки после <code>//</code> — поясняющие комментарии, их можно оставить в файле. Подсветка: <span class="kw">ключевые слова</span>, <span class="type">типы</span>, <span class="fn">методы</span>, <span class="str">строки</span>, <span class="num">числа</span>, <span class="attr">[атрибуты]</span>.</p>
+      </div>
+    </div>
+    <div class="code-block">
+      <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Player.cs · C# · ПОЛНЫЙ ИТОГОВЫЙ КОД</span></div>
+<pre><span class="kw">using</span> Godot;
+
+<span class="comment">// partial — Godot генерирует вторую часть класса с бойлерплейтом (signals, RPC).</span>
+<span class="comment">// Без partial сгенерированный код не «склеится» с нашим — будет ошибка компиляции.</span>
+<span class="kw">public partial class</span> <span class="type">Player</span> : <span class="type">Area2D</span>
+{
+    <span class="comment">// [Export] открывает поле в Inspector — скорость можно менять без перекомпиляции.</span>
+    <span class="comment">// Значение по умолчанию = 400 пикселей в секунду.</span>
+    [<span class="attr">Export</span>] <span class="kw">public int</span> Speed { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="num">400</span>;
+
+    <span class="comment">// Размер экрана — нужен, чтобы Clamp’ом не выпускать игрока за границы.</span>
+    <span class="comment">// public, но без [Export]: в Inspector не виден, зато доступен из Main.</span>
+    <span class="kw">public</span> <span class="type">Vector2</span> ScreenSize;
+
+    <span class="comment">// Кастомный сигнал Hit. Имя делегата должно кончаться на EventHandler —</span>
+    <span class="comment">// тогда Godot автоматически создаст SignalName.Hit для EmitSignal.</span>
+    [<span class="attr">Signal</span>] <span class="kw">public delegate void</span> <span class="fn">HitEventHandler</span>();
+
+    <span class="comment">// _Ready — вызывается ОДИН раз при добавлении узла в дерево сцены.</span>
+    <span class="comment">// Идеальное место для кэша ссылок и инициализации.</span>
+    <span class="kw">public override void</span> <span class="fn">_Ready</span>()
+    {
+        <span class="comment">// Запоминаем размер вьюпорта — Rect2 у Viewport.</span>
+        ScreenSize = <span class="fn">GetViewportRect</span>().Size;
+        <span class="comment">// Прячем игрока до старта игры. Main.Start() потом вызовет Show().</span>
+        <span class="fn">Hide</span>();
+    }
+
+    <span class="comment">// _Process — вызывается КАЖДЫЙ кадр (~60 Гц, частота плавает).</span>
+    <span class="comment">// Здесь: ввод, нормализация вектора, движение, выбор анимации.</span>
+    <span class="kw">public override void</span> <span class="fn">_Process</span>(<span class="kw">double</span> delta)
+    {
+        <span class="kw">var</span> velocity = <span class="type">Vector2</span>.Zero;  <span class="comment">// начинаем с нулевого вектора</span>
+
+        <span class="comment">// Считываем четыре действия из Input Map. Каждое добавляет ±1 по оси.</span>
+        <span class="kw">if</span> (<span class="type">Input</span>.<span class="fn">IsActionPressed</span>(<span class="str">"move_right"</span>)) velocity.X += <span class="num">1</span>;
+        <span class="kw">if</span> (<span class="type">Input</span>.<span class="fn">IsActionPressed</span>(<span class="str">"move_left"</span>))  velocity.X -= <span class="num">1</span>;
+        <span class="kw">if</span> (<span class="type">Input</span>.<span class="fn">IsActionPressed</span>(<span class="str">"move_down"</span>))  velocity.Y += <span class="num">1</span>;
+        <span class="kw">if</span> (<span class="type">Input</span>.<span class="fn">IsActionPressed</span>(<span class="str">"move_up"</span>))    velocity.Y -= <span class="num">1</span>;
+
+        <span class="comment">// Кэшируем ссылку на дочерний AnimatedSprite2D — он управляет анимацией.</span>
+        <span class="kw">var</span> anim = <span class="fn">GetNode</span>&lt;<span class="type">AnimatedSprite2D</span>&gt;(<span class="str">"AnimatedSprite2D"</span>);
+
+        <span class="kw">if</span> (velocity.<span class="fn">Length</span>() &gt; <span class="num">0</span>)
+        {
+            <span class="comment">// Нормализация — КЛЮЧЕВАЯ строка. Без неё по диагонали скорость</span>
+            <span class="comment">// была бы √2 ≈ 1.41 раза больше, чем по прямой.</span>
+            velocity = velocity.<span class="fn">Normalized</span>() * Speed;
+            anim.<span class="fn">Play</span>();  <span class="comment">// есть движение — крутим анимацию</span>
+
+            <span class="comment">// Выбор анимации и переворота по доминирующей оси.</span>
+            <span class="kw">if</span> (velocity.X != <span class="num">0</span>)
+            {
+                anim.Animation = <span class="str">"walk"</span>;          <span class="comment">// горизонтальное движение</span>
+                anim.FlipV = <span class="kw">false</span>;                <span class="comment">// вертикальный флаг всегда сброшен</span>
+                anim.FlipH = velocity.X &lt; <span class="num">0</span>;        <span class="comment">// влево — зеркалим по горизонтали</span>
+            }
+            <span class="kw">else if</span> (velocity.Y != <span class="num">0</span>)
+            {
+                anim.Animation = <span class="str">"up"</span>;             <span class="comment">// вертикальное движение</span>
+                anim.FlipH = <span class="kw">false</span>;                <span class="comment">// горизонтальный флаг сброшен</span>
+                anim.FlipV = velocity.Y &gt; <span class="num">0</span>;        <span class="comment">// вниз — переворот по вертикали</span>
+            }
+        }
+        <span class="kw">else</span>
+        {
+            anim.<span class="fn">Stop</span>();  <span class="comment">// стоим на месте — стоп-кадр</span>
+        }
+
+        <span class="comment">// Собственно движение: позиция += скорость × время кадра.</span>
+        <span class="comment">// delta приводим к float — у Godot double, у Vector2 float.</span>
+        Position += velocity * (<span class="kw">float</span>)delta;
+
+        <span class="comment">// Clamp не даёт игроку уйти за границы экрана.</span>
+        Position = <span class="kw">new</span> <span class="type">Vector2</span>(
+            x: <span class="type">Mathf</span>.<span class="fn">Clamp</span>(Position.X, <span class="num">0</span>, ScreenSize.X),
+            y: <span class="type">Mathf</span>.<span class="fn">Clamp</span>(Position.Y, <span class="num">0</span>, ScreenSize.Y));
+    }
+
+    <span class="comment">// Обработчик встроенного сигнала body_entered — Godot сам вызовет его,</span>
+    <span class="comment">// когда в зону Player войдёт физическое тело (например, моб).</span>
+    <span class="comment">// Метод должен быть подключён в редакторе: Node → Signals → body_entered → Connect.</span>
+    <span class="kw">private void</span> <span class="fn">OnBodyEntered</span>(<span class="type">Node2D</span> body)
+    {
+        <span class="fn">Hide</span>();                                  <span class="comment">// прячем спрайт игрока</span>
+        <span class="fn">EmitSignal</span>(<span class="type">SignalName</span>.Hit);              <span class="comment">// оповещаем Main — игра окончена</span>
+        <span class="comment">// SetDeferred — ОБЯЗАТЕЛЕН. Прямое Disabled = true во время физического</span>
+        <span class="comment">// тика ломает движок. Откладываем изменение до безопасного момента.</span>
+        <span class="fn">GetNode</span>&lt;<span class="type">CollisionShape2D</span>&gt;(<span class="str">"CollisionShape2D"</span>)
+            .<span class="fn">SetDeferred</span>(<span class="type">CollisionShape2D</span>.PropertyName.Disabled, <span class="kw">true</span>);
+    }
+
+    <span class="comment">// Публичный метод перезапуска. Main.Start(pos) вызывает его в начале новой игры.</span>
+    <span class="comment">// Снова через SetDeferred — симметрично с OnBodyEntered.</span>
+    <span class="kw">public void</span> <span class="fn">Start</span>(<span class="type">Vector2</span> position)
+    {
+        Position = position;                         <span class="comment">// ставим на стартовую точку</span>
+        <span class="fn">Show</span>();                                   <span class="comment">// показываем спрайт</span>
+        <span class="fn">GetNode</span>&lt;<span class="type">CollisionShape2D</span>&gt;(<span class="str">"CollisionShape2D"</span>)
+            .<span class="fn">SetDeferred</span>(<span class="type">CollisionShape2D</span>.PropertyName.Disabled, <span class="kw">false</span>);
+    }
+}</pre>
+    </div>
+    <div class="callout callout--warn">
+      <div class="callout__icon">⚠️</div>
+      <div class="callout__body">
+        <div class="callout__title">Перед запуском — обязательно Build</div>
+        <p>После вставки полного кода нажмите <strong>Build</strong> в правом верхнем углу. Если в Input Map ещё нет действий <code>move_left/right/up/down</code> (это ПАРА 4, шаг 4.1) — персонаж двигаться не будет, но ошибок компиляции тоже не будет: <code>IsActionPressed</code> для несуществующего действия просто возвращает <code>false</code>.</p>
+      </div>
+    </div>
+  </section>
+
   <div class="pair-divider"></div>
   <h2 class="pair-title" id="pair-4">
     <span class="pair-num">4</span>
